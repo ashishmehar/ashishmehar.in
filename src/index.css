@@ -73,17 +73,27 @@
 
 /* Ultra-translucent surfaces letting the scroll-synced laptop video shine through */
 .glass-panel {
-  background: rgba(4, 9, 7, 0.22);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(4, 9, 7, 0.72);
   border: 1px solid rgba(52, 211, 153, 0.14);
 }
 
 .glass-panel-strong {
-  background: rgba(4, 9, 7, 0.36);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(4, 9, 7, 0.84);
   border: 1px solid rgba(52, 211, 153, 0.18);
+}
+
+@media (min-width: 768px) {
+  .glass-panel {
+    background: rgba(4, 9, 7, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .glass-panel-strong {
+    background: rgba(4, 9, 7, 0.36);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 /* Crisp readability for words embedded directly onto the moving video */
@@ -109,7 +119,12 @@
   background-clip: text;
   color: transparent;
   text-shadow: none !important;
-  filter: drop-shadow(0 2px 14px rgba(16, 185, 129, 0.35));
+}
+
+@media (min-width: 768px) {
+  .text-emerald-gradient {
+    filter: drop-shadow(0 2px 14px rgba(16, 185, 129, 0.35));
+  }
 }
 
 /* Smooth infinite marquee ticker */

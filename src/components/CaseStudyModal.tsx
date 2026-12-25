@@ -37,7 +37,7 @@ export default function CaseStudyModal({ study, onClose, onOpenContact }: CaseSt
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:overflow-y-auto bg-black/75 backdrop-blur-sm p-0 sm:p-6 md:p-10"
+          className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:overflow-y-auto bg-black/82 sm:bg-black/75 sm:backdrop-blur-sm p-0 sm:p-6 md:p-10"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -49,7 +49,7 @@ export default function CaseStudyModal({ study, onClose, onOpenContact }: CaseSt
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="w-full max-w-4xl max-h-[93dvh] sm:max-h-none overflow-y-auto bg-[#07100d] text-white rounded-t-2xl sm:rounded-2xl border border-emerald-400/20 shadow-2xl sm:my-auto"
           >
-            <div className="sticky top-0 z-10 bg-[#07100d]/95 backdrop-blur-md border-b border-white/10 px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
+            <div className="sticky top-0 z-10 bg-[#07100d] sm:bg-[#07100d]/95 sm:backdrop-blur-md border-b border-white/10 px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
               <span className="font-mono text-[11.5px] text-emerald-300/80 truncate">
                 Case Study · /work/{study.slug}
               </span>

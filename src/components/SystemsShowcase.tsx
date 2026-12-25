@@ -137,7 +137,7 @@ function FlagshipFeatureRow({
           </span>
 
           {project.image && (
-            <div className="inline-flex items-center rounded-lg border border-white/15 bg-[#060d0b]/90 backdrop-blur-md p-0.5 text-[11.5px] sm:text-[12px] font-medium shrink-0">
+            <div className="inline-flex items-center rounded-lg border border-white/15 bg-[#060d0b]/95 md:bg-[#060d0b]/90 md:backdrop-blur-md p-0.5 text-[11.5px] sm:text-[12px] font-medium shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('demo')}

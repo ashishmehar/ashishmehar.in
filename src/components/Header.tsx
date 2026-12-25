@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
@@ -30,33 +30,56 @@ export default function Header({ onOpenContact, isSubPage = false, onNavigateHom
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeChapter, setActiveChapter] = useState('Intro');
-  const [scrollPct, setScrollPct] = useState(0);
+  const pctRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let ticking = false;
+    let lastScrolled = false;
+    let lastChapter = CHAPTER_LIST[0].label;
+    let lastPct = -1;
+    let maxScrollCache = 1;
+    let chapterOffsets: { label: string; top: number }[] = [];
 
-    const updateScrollState = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-
-      const maxScroll = Math.max(
+    const measureLayout = () => {
+      maxScrollCache = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      setScrollPct(Math.round(Math.min(1, Math.max(0, y / maxScroll)) * 100));
-
-      const probeY = window.innerHeight * 0.36;
-      let matched = CHAPTER_LIST[0].label;
-      for (const ch of CHAPTER_LIST) {
+      chapterOffsets = CHAPTER_LIST.map((ch) => {
         const el = document.getElementById(ch.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probeY) {
-          matched = ch.label;
+        return {
+          label: ch.label,
+          top: el ? el.getBoundingClientRect().top + window.scrollY : Number.POSITIVE_INFINITY,
+        };
+      });
+    };
+
+    const updateScrollState = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const nextScrolled = y > 24;
+      if (nextScrolled !== lastScrolled) {
+        lastScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
+      const nextPct = Math.round(Math.min(1, Math.max(0, y / maxScrollCache)) * 100);
+      if (pctRef.current && nextPct !== lastPct) {
+        lastPct = nextPct;
+        pctRef.current.textContent = `${nextPct}%`;
+      }
+
+      const probeY = y + window.innerHeight * 0.36;
+      let matched = CHAPTER_LIST[0].label;
+      for (let i = 0; i < chapterOffsets.length; i += 1) {
+        if (chapterOffsets[i].top <= probeY) {
+          matched = chapterOffsets[i].label;
         }
       }
-      setActiveChapter(matched);
-      ticking = false;
+      if (matched !== lastChapter) {
+        lastChapter = matched;
+        setActiveChapter(matched);
+      }
     };
 
     const onScroll = () => {
@@ -66,12 +89,25 @@ export default function Header({ onOpenContact, isSubPage = false, onNavigateHom
       }
     };
 
+    const onResize = () => {
+      measureLayout();
+      onScroll();
+    };
+
+    measureLayout();
     updateScrollState();
+
+    const resizeObserver = new ResizeObserver(() => {
+      measureLayout();
+    });
+    resizeObserver.observe(document.body);
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
+      resizeObserver.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -86,9 +122,9 @@ export default function Header({ onOpenContact, isSubPage = false, onNavigateHom
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
         scrolled || mobileOpen
-          ? 'bg-[#040907]/94 md:bg-[#040907]/82 md:backdrop-blur-lg border-b border-emerald-400/15'
+          ? 'bg-[#040907]/95 md:bg-[#040907]/82 md:backdrop-blur-lg border-b border-emerald-400/15'
           : 'bg-gradient-to-b from-[#040907]/65 to-transparent border-b border-transparent'
       }`}
     >
@@ -107,7 +143,7 @@ export default function Header({ onOpenContact, isSubPage = false, onNavigateHom
           {PROFILE.name}
         </a>
 
-        {/* Mobile / tablet live chapter + progress indicator */}
+        {/* Mobile / tablet live chapter + progress indicator (pct updated via ref, zero re-renders) */}
         <AnimatePresence>
           {scrolled && !mobileOpen && (
             <motion.div
@@ -132,7 +168,9 @@ export default function Header({ onOpenContact, isSubPage = false, onNavigateHom
                 </motion.span>
               </AnimatePresence>
               <span className="text-white/30">·</span>
-              <span className="tabular-nums text-emerald-300/90">{scrollPct}%</span>
+              <span ref={pctRef} className="tabular-nums text-emerald-300/90">
+                0%
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -176,7 +214,7 @@ export default function Header({ onOpenContact, isSubPage = false, onNavigateHom
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden border-t border-emerald-400/15 bg-[#040907]/95 backdrop-blur-xl px-5 pt-2 pb-6 space-y-1 shadow-2xl">
+        <div className="lg:hidden border-t border-emerald-400/15 bg-[#040907]/96 px-5 pt-2 pb-6 space-y-1 shadow-2xl">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}

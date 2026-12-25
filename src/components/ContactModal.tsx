@@ -86,7 +86,7 @@ export default function ContactModal({ open, presetTopic, onClose }: ContactModa
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/82 sm:bg-black/75 sm:backdrop-blur-sm p-0 sm:p-6 overflow-y-auto"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -98,7 +98,7 @@ export default function ContactModal({ open, presetTopic, onClose }: ContactModa
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="w-full max-w-lg max-h-[92dvh] sm:max-h-none overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-emerald-400/20 bg-[#07100d] text-white shadow-2xl sm:my-auto"
           >
-            <div className="sticky top-0 z-10 bg-[#07100d]/95 backdrop-blur-md px-5 sm:px-6 py-4 sm:py-5 border-b border-white/10 flex items-start justify-between gap-4">
+            <div className="sticky top-0 z-10 bg-[#07100d] sm:bg-[#07100d]/95 sm:backdrop-blur-md px-5 sm:px-6 py-4 sm:py-5 border-b border-white/10 flex items-start justify-between gap-4">
               <div>
                 <h2
                   id="contact-modal-title"

@@ -275,7 +275,7 @@ export default function HeroSection({
                 <button
                   type="button"
                   onClick={() => onOpenContact()}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 sm:h-11 px-5 rounded-xl bg-black/25 backdrop-blur-sm border border-white/25 text-white text-[14.5px] sm:text-[14px] font-medium hover:bg-white/15 hover:border-emerald-300/50 transition-all whitespace-nowrap cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 sm:h-11 px-5 rounded-xl bg-black/48 md:bg-black/25 md:backdrop-blur-sm border border-white/25 text-white text-[14.5px] sm:text-[14px] font-medium hover:bg-white/15 hover:border-emerald-300/50 transition-all whitespace-nowrap cursor-pointer"
                 >
                   Start a Conversation
                 </button>

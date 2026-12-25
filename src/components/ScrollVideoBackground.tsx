@@ -9,9 +9,10 @@ const CHAPTERS = [
   { id: 'connect', label: 'Connect', range: [0.88, 1.01] },
 ];
 
+const MOBILE_VIDEO_FPS = 15;
+
 export default function ScrollVideoBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const posterRef = useRef<HTMLImageElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const pctRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
@@ -20,7 +21,7 @@ export default function ScrollVideoBackground() {
   const [activeChapter, setActiveChapter] = useState<string>('top');
   const [videoReady, setVideoReady] = useState(false);
 
-  // Detect mobile (< 768px) cleanly
+  // Switch cleanly between portrait all-intra mobile video and landscape desktop video
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
     const update = () => {
@@ -36,47 +37,18 @@ export default function ScrollVideoBackground() {
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Mobile (< 768px): ZERO video decoder load — silky GPU-only subtle parallax zoom on the 20 KB poster
-  // Saves 2.3 MB download, kills hardware decoder stalls, and locks mobile scrolling at 60–120fps.
+  // Unified scroll-synced live <video> engine (mobile-tuned for All-Intra baseline + desktop 60fps)
   useEffect(() => {
-    if (!isMobile) return;
-    const img = posterRef.current;
-    if (!img) return;
-
-    let rafId = 0;
-    let ticking = false;
-
-    const applyMobileParallax = () => {
-      ticking = false;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      const scale = 1.02 + p * 0.1;
-      const shiftY = -p * 28;
-      img.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    };
-
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      rafId = requestAnimationFrame(applyMobileParallax);
-    };
-
-    applyMobileParallax();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [isMobile]);
-
-  // Desktop (>= 768px): Full interactive scroll-synced laptop opening video sequence
-  useEffect(() => {
-    if (isMobile) return;
     const video = videoRef.current;
     if (!video) return;
+
+    // Ensure stubborn mobile WebViews (Instagram, Android WebView, older iOS) stay strictly inline
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', 'true');
+    video.setAttribute('x5-playsinline', 'true');
+    video.setAttribute('x5-video-player-type', 'h5-page');
 
     let duration = 15;
     let targetProgress = 0;
@@ -89,10 +61,32 @@ export default function ScrollVideoBackground() {
     let lastPct = -1;
     let lastScrimMode: boolean | null = null;
     let lastSeekMs = 0;
-    let maxScrollCache = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let seekStartedAt = 0;
+    let lastWindowWidth = window.innerWidth;
+    let lastScrollHeight = document.documentElement.scrollHeight;
+    let maxScrollCache = Math.max(1, lastScrollHeight - window.innerHeight);
 
-    const recomputeMaxScroll = () => {
-      maxScrollCache = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const minSeekIntervalMs = isMobile ? 42 : 14;
+    const seekDeadbandSec = isMobile ? 1 / MOBILE_VIDEO_FPS - 0.015 : 0.016;
+    const dampingFast = isMobile ? 0.28 : 0.24;
+    const dampingBase = isMobile ? 0.22 : 0.18;
+    const seekWatchdogMs = 260;
+
+    const recomputeMaxScroll = (force = false) => {
+      const nextHeight = document.documentElement.scrollHeight;
+      const nextWidth = window.innerWidth;
+      // Ignore small height jitter caused by mobile address bar hide/show while scrolling
+      if (
+        !force &&
+        isMobile &&
+        nextWidth === lastWindowWidth &&
+        Math.abs(nextHeight - lastScrollHeight) < 120
+      ) {
+        return;
+      }
+      lastWindowWidth = nextWidth;
+      lastScrollHeight = nextHeight;
+      maxScrollCache = Math.max(1, nextHeight - window.innerHeight);
     };
 
     const getScrollProgress = () =>
@@ -104,6 +98,15 @@ export default function ScrollVideoBackground() {
       return 0.52 * fastOpen + 0.48 * clamped;
     };
 
+    const computeDesiredTime = (mappedProgress: number) => {
+      const maxTime = Math.max(0, duration - 0.04);
+      const raw = Math.min(maxTime, Math.max(0, mappedProgress * duration));
+      if (!isMobile) return raw;
+      // Snap mobile seeks onto exact 15fps All-Intra I-frame boundaries for instant hardware decode
+      const snapped = Math.round(raw * MOBILE_VIDEO_FPS) / MOBILE_VIDEO_FPS;
+      return Math.min(maxTime, Math.max(0, snapped));
+    };
+
     const markReady = () => {
       if (!destroyed) setVideoReady(true);
     };
@@ -112,10 +115,18 @@ export default function ScrollVideoBackground() {
       const isEdge = p < 0.14 || p > 0.88;
       if (scrimRef.current && isEdge !== lastScrimMode) {
         lastScrimMode = isEdge;
-        scrimRef.current.style.background = isEdge
-          ? 'radial-gradient(ellipse at center, rgba(4,9,7,0.22) 0%, rgba(4,9,7,0.68) 100%)'
-          : 'radial-gradient(ellipse at center, rgba(4,9,7,0.46) 0%, rgba(4,9,7,0.78) 100%)';
+        if (isMobile) {
+          scrimRef.current.style.background = isEdge
+            ? 'radial-gradient(ellipse at center, rgba(4,9,7,0.24) 0%, rgba(4,9,7,0.72) 100%)'
+            : 'radial-gradient(ellipse at center, rgba(4,9,7,0.42) 0%, rgba(4,9,7,0.78) 100%)';
+        } else {
+          scrimRef.current.style.background = isEdge
+            ? 'radial-gradient(ellipse at center, rgba(4,9,7,0.22) 0%, rgba(4,9,7,0.68) 100%)'
+            : 'radial-gradient(ellipse at center, rgba(4,9,7,0.46) 0%, rgba(4,9,7,0.78) 100%)';
+        }
       }
+
+      if (isMobile) return;
 
       const pct = Math.round(p * 100);
       if (pctRef.current && pct !== lastPct) {
@@ -130,6 +141,16 @@ export default function ScrollVideoBackground() {
       }
     };
 
+    const performSeek = (desiredTime: number, now: number) => {
+      lastSeekMs = now;
+      seekStartedAt = now;
+      try {
+        video.currentTime = desiredTime;
+      } catch {
+        // Ignore seek race errors during rapid source swap
+      }
+    };
+
     const step = (now: number) => {
       if (destroyed) {
         isRunning = false;
@@ -137,35 +158,31 @@ export default function ScrollVideoBackground() {
       }
 
       const diff = targetProgress - currentProgress;
-      const damping = targetProgress < 0.22 ? 0.24 : 0.18;
-      const settled = Math.abs(diff) <= 0.0005;
+      const damping = targetProgress < 0.22 ? dampingFast : dampingBase;
+      const settled = Math.abs(diff) <= 0.0008;
 
       currentProgress = settled ? targetProgress : currentProgress + diff * damping;
       const mappedVideoProgress = mapScrollToVideo(currentProgress);
 
+      const decoderFree = !video.seeking || now - seekStartedAt > seekWatchdogMs;
+
       if (
         video.readyState >= 1 &&
-        !video.seeking &&
+        decoderFree &&
         Number.isFinite(duration) &&
-        now - lastSeekMs >= 14
+        now - lastSeekMs >= minSeekIntervalMs
       ) {
-        const desiredTime = Math.min(
-          Math.max(0, duration - 0.04),
-          Math.max(0, mappedVideoProgress * duration)
-        );
-        if (Math.abs(video.currentTime - desiredTime) > 0.016) {
-          lastSeekMs = now;
-          try {
-            video.currentTime = desiredTime;
-          } catch {
-            // Ignore seek race errors during rapid source swap
-          }
+        const desiredTime = computeDesiredTime(mappedVideoProgress);
+        if (Math.abs(video.currentTime - desiredTime) >= seekDeadbandSec) {
+          performSeek(desiredTime, now);
         }
       }
 
       updateLightweightUi(currentProgress);
 
-      if (!settled || video.seeking) {
+      // Keep RAF alive only while settling or while decoder finishes current seek
+      const stillSeeking = video.seeking && now - seekStartedAt <= seekWatchdogMs;
+      if (!settled || stillSeeking) {
         rafId = requestAnimationFrame(step);
       } else {
         isRunning = false;
@@ -184,10 +201,16 @@ export default function ScrollVideoBackground() {
     };
 
     const handleResize = () => {
-      recomputeMaxScroll();
+      recomputeMaxScroll(false);
       syncTarget();
     };
 
+    const handleOrientationChange = () => {
+      recomputeMaxScroll(true);
+      syncTarget();
+    };
+
+    // Real user gesture unlocks iOS/Android hardware decoder once so subsequent scrubs paint smoothly
     const unlockDecoder = () => {
       if (unlocked || !video) return;
       unlocked = true;
@@ -195,22 +218,21 @@ export default function ScrollVideoBackground() {
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise
           .then(() => {
-            if (!destroyed) {
-              video.pause();
-              const desired = mapScrollToVideo(targetProgress) * (video.duration || duration);
-              if (Number.isFinite(desired)) {
-                try {
-                  video.currentTime = desired;
-                } catch {
-                  // Ignore early seek error
-                }
-              }
-              markReady();
-              wakeLoop();
+            if (destroyed) return;
+            video.pause();
+            if (Number.isFinite(video.duration) && video.duration > 0) {
+              duration = video.duration;
             }
+            const desired = computeDesiredTime(mapScrollToVideo(targetProgress));
+            if (Number.isFinite(desired) && Math.abs(video.currentTime - desired) > 0.02) {
+              performSeek(desired, performance.now());
+            }
+            markReady();
+            wakeLoop();
           })
           .catch(() => {
-            // Ignore autoplay restriction silently
+            // Allow retry on next touch/pointer if first attempt was blocked
+            unlocked = false;
           });
       }
     };
@@ -219,14 +241,13 @@ export default function ScrollVideoBackground() {
       if (Number.isFinite(video.duration) && video.duration > 0) {
         duration = video.duration;
       }
-      recomputeMaxScroll();
+      recomputeMaxScroll(true);
       const p = getScrollProgress();
       targetProgress = p;
       currentProgress = p;
-      try {
-        video.currentTime = mapScrollToVideo(p) * duration;
-      } catch {
-        // Ignore seek error before ready
+      const desired = computeDesiredTime(mapScrollToVideo(p));
+      if (Number.isFinite(desired) && desired > 0.01) {
+        performSeek(desired, performance.now());
       }
       updateLightweightUi(p);
       if (video.readyState >= 2) markReady();
@@ -238,12 +259,14 @@ export default function ScrollVideoBackground() {
     };
 
     const handleSeeked = () => {
-      if (Math.abs(targetProgress - currentProgress) > 0.0005) {
+      seekStartedAt = 0;
+      markReady();
+      if (Math.abs(targetProgress - currentProgress) > 0.0008) {
         wakeLoop();
       }
     };
 
-    recomputeMaxScroll();
+    recomputeMaxScroll(true);
     targetProgress = getScrollProgress();
     currentProgress = targetProgress;
     updateLightweightUi(currentProgress);
@@ -251,18 +274,29 @@ export default function ScrollVideoBackground() {
     if (video.readyState >= 1) handleLoadedMetadata();
     if (video.readyState >= 2) markReady();
 
+    // Flip ready the instant the very first video frame actually hits the compositor
+    type VideoWithRVFC = HTMLVideoElement & {
+      requestVideoFrameCallback?: (cb: () => void) => number;
+    };
+    const vWithRvfc = video as VideoWithRVFC;
+    if (typeof vWithRvfc.requestVideoFrameCallback === 'function') {
+      vWithRvfc.requestVideoFrameCallback(() => {
+        markReady();
+      });
+    }
+
     video.addEventListener('loadedmetadata', handleLoadedMetadata);
     video.addEventListener('loadeddata', handleReadyEvent);
     video.addEventListener('canplay', handleReadyEvent);
     video.addEventListener('seeked', handleSeeked);
     window.addEventListener('scroll', syncTarget, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('orientationchange', handleOrientationChange, { passive: true });
+    window.addEventListener('touchstart', unlockDecoder, { passive: true, once: true });
     window.addEventListener('pointerdown', unlockDecoder, { passive: true, once: true });
-    window.addEventListener('scroll', unlockDecoder, { passive: true, once: true });
 
     const resizeObserver = new ResizeObserver(() => {
-      recomputeMaxScroll();
-      syncTarget();
+      recomputeMaxScroll(false);
     });
     resizeObserver.observe(document.body);
 
@@ -277,44 +311,47 @@ export default function ScrollVideoBackground() {
       video.removeEventListener('seeked', handleSeeked);
       window.removeEventListener('scroll', syncTarget);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      window.removeEventListener('touchstart', unlockDecoder);
       window.removeEventListener('pointerdown', unlockDecoder);
-      window.removeEventListener('scroll', unlockDecoder);
     };
   }, [isMobile]);
 
+  const videoSrc = isMobile ? '/videos/mobile-scroll.mp4' : '/videos/desktop-scroll.mp4';
   const posterSrc = isMobile ? '/videos/mobile-poster.jpg' : '/videos/desktop-poster.jpg';
 
   return (
     <>
-      {/* Fixed full-screen backdrop: lightweight GPU parallax poster on mobile, scroll-synced video on desktop */}
+      {/* Fixed full-screen backdrop locked to 100lvh so mobile URL-bar collapse never resizes the video layer */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 overflow-hidden bg-[#040907] pointer-events-none select-none gpu-box"
+        className="fixed top-0 left-0 w-full h-[100lvh] min-h-screen z-0 overflow-hidden bg-[#040907] pointer-events-none select-none gpu-box"
       >
         <img
-          ref={posterRef}
           src={posterSrc}
           alt=""
           loading="eager"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-100 gpu-box will-change-transform"
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ${
+            videoReady ? 'opacity-0' : 'opacity-100'
+          }`}
         />
 
-        {!isMobile && (
-          <video
-            ref={videoRef}
-            src="/videos/desktop-scroll.mp4"
-            poster="/videos/desktop-poster.jpg"
-            muted
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            controls={false}
-            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 will-change-[opacity] gpu-box ${
-              videoReady ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-        )}
+        <video
+          key={videoSrc}
+          ref={videoRef}
+          src={videoSrc}
+          poster={posterSrc}
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          disableRemotePlayback
+          controls={false}
+          className={`absolute inset-0 w-full h-full object-cover object-center gpu-box transition-opacity duration-300 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
 
         {/* Dynamic atmospheric scrim updated directly via ref for zero React re-renders */}
         <div
@@ -322,12 +359,12 @@ export default function ScrollVideoBackground() {
           className="absolute inset-0"
           style={{
             background: isMobile
-              ? 'radial-gradient(ellipse at center, rgba(4,9,7,0.34) 0%, rgba(4,9,7,0.8) 100%)'
+              ? 'radial-gradient(ellipse at center, rgba(4,9,7,0.24) 0%, rgba(4,9,7,0.72) 100%)'
               : 'radial-gradient(ellipse at center, rgba(4,9,7,0.22) 0%, rgba(4,9,7,0.68) 100%)',
           }}
         />
 
-        <div className="absolute inset-0 bg-gradient-to-b from-[#040907]/55 via-transparent to-[#040907]/78" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#040907]/52 via-transparent to-[#040907]/76" />
       </div>
 
       {/* Desktop right-edge chapter sync rail tied to the laptop opening sequence */}

@@ -130,17 +130,17 @@ export function HeroPortraitMobileStage({ introReady = true }: { introReady?: bo
   const stageRef = useRef<HTMLDivElement>(null);
 
   // Stable ref — NEVER put a changing key on this element so useScroll never detaches
+  // Direct transform (no useSpring lag) tracks touch scrolling 1:1 over the live background video
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ['start start', 'end start'],
   });
-  const smooth = useSpring(scrollYProgress, { stiffness: 170, damping: 26, mass: 0.32 });
 
-  const portraitY = useTransform(smooth, [0, 0.85], [0, -76]);
-  const portraitScale = useTransform(smooth, [0, 0.85], [1, 0.86]);
-  const portraitOpacity = useTransform(smooth, [0, 0.18, 0.78], [1, 1, 0]);
-  const captionY = useTransform(smooth, [0, 0.78], [0, -40]);
-  const captionOpacity = useTransform(smooth, [0, 0.14, 0.64], [1, 1, 0]);
+  const portraitY = useTransform(scrollYProgress, [0, 0.85], [0, -76]);
+  const portraitScale = useTransform(scrollYProgress, [0, 0.85], [1, 0.86]);
+  const portraitOpacity = useTransform(scrollYProgress, [0, 0.18, 0.78], [1, 1, 0]);
+  const captionY = useTransform(scrollYProgress, [0, 0.78], [0, -40]);
+  const captionOpacity = useTransform(scrollYProgress, [0, 0.14, 0.64], [1, 1, 0]);
 
   return (
     <div
@@ -182,10 +182,14 @@ export function HeroPortraitMobileStage({ introReady = true }: { introReady?: bo
           transition={{ type: 'spring', stiffness: 105, damping: 18, delay: 0.08 }}
           className="relative w-full"
         >
-          {/* Ambient emerald aura behind Ashish — lightweight static glow on mobile */}
+          {/* Ambient emerald aura behind Ashish — zero-blur CSS radial gradient for silky mobile compositing */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[8%] top-[14%] rounded-full bg-emerald-500/20 blur-2xl -z-10"
+            className="pointer-events-none absolute inset-0 -z-10"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 54%, rgba(16,185,129,0.26) 0%, rgba(16,185,129,0.08) 44%, transparent 72%)',
+            }}
           />
 
           <div className="relative aspect-[11/12] min-h-[290px] w-full [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]">

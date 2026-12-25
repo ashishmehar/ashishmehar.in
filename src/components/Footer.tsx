@@ -63,7 +63,7 @@ export default function Footer({ onOpenContact, onNavigate }: FooterProps) {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center justify-center gap-1.5 h-12 sm:h-11 px-4 rounded-lg border border-white/25 bg-black/25 backdrop-blur-sm text-stone-100 text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 h-12 sm:h-11 px-4 rounded-lg border border-white/25 bg-black/48 md:bg-black/25 md:backdrop-blur-sm text-stone-100 text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors cursor-pointer shrink-0"
                 >
                   {copied ? (
                     <>
