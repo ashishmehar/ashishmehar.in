@@ -88,7 +88,7 @@ export default function Header({ onOpenContact, isSubPage = false, onNavigateHom
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled || mobileOpen
-          ? 'bg-[#040907]/82 backdrop-blur-lg border-b border-emerald-400/15'
+          ? 'bg-[#040907]/94 md:bg-[#040907]/82 md:backdrop-blur-lg border-b border-emerald-400/15'
           : 'bg-gradient-to-b from-[#040907]/65 to-transparent border-b border-transparent'
       }`}
     >

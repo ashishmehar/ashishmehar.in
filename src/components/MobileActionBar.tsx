@@ -27,7 +27,7 @@ export default function MobileActionBar({ onOpenContact }: MobileActionBarProps)
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#040907]/85 backdrop-blur-xl border-t border-emerald-400/20 px-4 pt-2.5 safe-pb shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.65)]"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#040907]/95 border-t border-emerald-400/20 px-4 pt-2.5 safe-pb shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.65)]"
           aria-label="Quick mobile actions"
         >
           <div className="flex items-center gap-2.5">

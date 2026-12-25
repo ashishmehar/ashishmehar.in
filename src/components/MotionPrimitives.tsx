@@ -8,6 +8,21 @@ import {
   useVelocity,
 } from 'framer-motion';
 
+function useIsMobileViewport(): boolean {
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isMobile;
+}
+
 /* ============================================================================
    1. Top Scroll Progress Bar
    ============================================================================ */
@@ -140,7 +155,7 @@ const ENTRY_EXIT_VECTORS: Record<
   }),
 };
 
-function ScrollFlowElement({
+function ScrollFlowElementDesktop({
   children,
   direction = 'up',
   distance = 52,
@@ -159,7 +174,6 @@ function ScrollFlowElement({
 
   const v = ENTRY_EXIT_VECTORS[direction](distance);
 
-  // Direct scroll-linked transforms (zero per-element spring physics overhead across dozens of nodes)
   const x = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inX, 0, 0, v.outX * 1.3]);
   const y = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inY, 0, 0, v.outY * 1.6]);
   const scale = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inScale, 1, 1, 0.88]);
@@ -175,6 +189,48 @@ function ScrollFlowElement({
         {children}
       </motion.div>
     </div>
+  );
+}
+
+/**
+ * Adaptive scroll-flow wrapper:
+ * - Mobile (<768px): native IntersectionObserver whileInView (0ms scroll-tick JS overhead!)
+ * - Desktop (>=768px): continuous scroll-scrubbed entry, focus plateau & depth exit
+ */
+function ScrollFlowElement({
+  children,
+  direction = 'up',
+  distance = 52,
+  className = '',
+}: {
+  children: ReactNode;
+  direction: KineticDirection;
+  distance: number;
+  className: string;
+}) {
+  const isMobile = useIsMobileViewport();
+
+  if (isMobile) {
+    const shiftX = direction === 'left' || direction === 'diag-left' ? -18 : direction === 'right' || direction === 'diag-right' ? 18 : 0;
+    return (
+      <div className={className}>
+        <motion.div
+          initial={{ opacity: 0, x: shiftX, y: 20 }}
+          whileInView={{ opacity: 1, x: 0, y: 0 }}
+          viewport={{ once: false, amount: 0.1 }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full"
+        >
+          {children}
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <ScrollFlowElementDesktop direction={direction} distance={distance} className={className}>
+      {children}
+    </ScrollFlowElementDesktop>
   );
 }
 
@@ -271,7 +327,7 @@ interface ScrollDriftBandProps {
   className?: string;
 }
 
-export function ScrollDriftBand({
+function ScrollDriftBandDesktop({
   text,
   direction = 'left',
   className = '',
@@ -282,14 +338,12 @@ export function ScrollDriftBand({
     offset: ['start end', 'end start'],
   });
 
-  // Base horizontal drift synced to viewport position
   const x = useTransform(
     scrollYProgress,
     [0, 1],
     direction === 'left' ? ['8%', '-12%'] : ['-12%', '8%']
   );
 
-  // Velocity-reactive skew + slight stretch on fast mobile flicks / mouse wheel
   const scrollVelocity = useVelocity(scrollY);
   const smoothVelocity = useSpring(scrollVelocity, {
     stiffness: 180,
@@ -313,6 +367,29 @@ export function ScrollDriftBand({
       </motion.p>
     </div>
   );
+}
+
+export function ScrollDriftBand({
+  text,
+  direction = 'left',
+  className = '',
+}: ScrollDriftBandProps) {
+  const isMobile = useIsMobileViewport();
+
+  if (isMobile) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`overflow-x-clip pointer-events-none select-none ${className}`}
+      >
+        <p className="font-display font-bold text-[2.4rem] leading-none tracking-[-0.04em] whitespace-nowrap text-emerald-300/22">
+          {text}
+        </p>
+      </div>
+    );
+  }
+
+  return <ScrollDriftBandDesktop text={text} direction={direction} className={className} />;
 }
 
 /* ============================================================================
@@ -411,7 +488,7 @@ export function KineticTicker({ items }: { items: string[] }) {
   return (
     <div
       aria-label="Core engineering capabilities"
-      className="marquee-wrapper relative bg-[#040907]/60 backdrop-blur-md text-stone-200 border-y border-emerald-400/20 overflow-hidden py-3.5 select-none"
+      className="marquee-wrapper relative bg-[#040907]/90 md:bg-[#040907]/60 md:backdrop-blur-md text-stone-200 border-y border-emerald-400/20 overflow-hidden py-3.5 select-none"
     >
       <div
         aria-hidden="true"

@@ -182,29 +182,23 @@ export function HeroPortraitMobileStage({ introReady = true }: { introReady?: bo
           transition={{ type: 'spring', stiffness: 105, damping: 18, delay: 0.08 }}
           className="relative w-full"
         >
-          {/* Ambient emerald aura behind Ashish — no dark card box */}
+          {/* Ambient emerald aura behind Ashish — lightweight static glow on mobile */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[8%] top-[14%] rounded-full bg-emerald-500/24 blur-3xl -z-10"
+            className="pointer-events-none absolute inset-[8%] top-[14%] rounded-full bg-emerald-500/20 blur-2xl -z-10"
           />
 
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative aspect-[11/12] min-h-[290px] w-full [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]"
-          >
-            <motion.img
+          <div className="relative aspect-[11/12] min-h-[290px] w-full [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]">
+            <img
               src={PROFILE.portraitUrl}
               alt={PROFILE.portraitAlt}
               loading="eager"
               decoding="async"
               fetchPriority="high"
               referrerPolicy="no-referrer"
-              animate={{ scale: [1, 1.03, 1] }}
-              transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-full h-full object-contain object-bottom drop-shadow-[0_24px_40px_rgba(0,0,0,0.72)] will-change-transform"
+              className="w-full h-full object-contain object-bottom"
             />
-          </motion.div>
+          </div>
         </motion.div>
       </motion.div>
 
