@@ -25,61 +25,59 @@ export default function Footer({ onOpenContact, onNavigate }: FooterProps) {
   return (
     <footer className="relative bg-gradient-to-t from-[#040907]/85 via-[#040907]/35 to-transparent border-t border-emerald-400/20 text-white overflow-x-clip video-text-shadow">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10 pt-16 pb-28 sm:pt-20 md:pt-24 md:pb-12 space-y-10">
-        <KineticEntry
-          direction="up"
-          distance={50}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-10 border-b border-white/15"
-        >
-          <div className="lg:col-span-7 space-y-4">
-            <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
-              START A CONVERSATION
-            </p>
-            <h2 className="font-display font-semibold text-[1.95rem] sm:text-[2.6rem] md:text-[3rem] leading-[1.08] tracking-[-0.03em] text-white text-balance">
-              Have a <span className="text-emerald-gradient">high-stakes build</span> on the
-              roadmap?
-            </h2>
-            <p className="text-[15px] sm:text-[16px] leading-[1.65] text-stone-100 max-w-xl">
-              Reach out directly for custom EdTech platforms, AI automation &amp; agent systems,
-              full-stack web products, or computer vision builds across India and remote teams.
-            </p>
-          </div>
+        <KineticEntry direction="up" distance={50} className="pb-10 border-b border-white/15">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                START A CONVERSATION
+              </p>
+              <h2 className="font-display font-semibold text-[1.95rem] sm:text-[2.6rem] md:text-[3rem] leading-[1.08] tracking-[-0.03em] text-white text-balance">
+                Have a <span className="text-emerald-gradient">high-stakes build</span> on the
+                roadmap?
+              </h2>
+              <p className="text-[15px] sm:text-[16px] leading-[1.65] text-stone-100 max-w-xl">
+                Reach out directly for custom EdTech platforms, AI automation &amp; agent systems,
+                full-stack web products, or computer vision builds across India and remote teams.
+              </p>
+            </div>
 
-          <div className="lg:col-span-5 flex flex-col sm:flex-row sm:flex-wrap lg:justify-end sm:items-center gap-3">
-            <a
-              href={`mailto:${PROFILE.email}`}
-              className="cta-gradient w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 sm:h-11 px-5 rounded-lg text-white text-[14px] font-medium transition-all whitespace-nowrap"
-            >
-              <Mail className="w-4 h-4" />
-              Email {PROFILE.email}
-            </a>
-
-            <div className="flex items-center gap-3 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => onOpenContact()}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 h-12 sm:h-11 px-5 rounded-lg bg-white text-[#040907] text-[14px] font-medium hover:bg-stone-200 transition-colors whitespace-nowrap cursor-pointer"
+            <div className="lg:col-span-5 flex flex-col sm:flex-row sm:flex-wrap lg:justify-end sm:items-center gap-3">
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="cta-gradient w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 sm:h-11 px-5 rounded-lg text-white text-[14px] font-medium transition-all whitespace-nowrap"
               >
-                Send a Brief
-              </button>
+                <Mail className="w-4 h-4" />
+                Email {PROFILE.email}
+              </a>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                aria-label="Copy email address"
-                className="inline-flex items-center justify-center gap-1.5 h-12 sm:h-11 px-4 rounded-lg border border-white/25 bg-black/25 backdrop-blur-sm text-stone-100 text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors cursor-pointer shrink-0"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-300" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    Copy
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => onOpenContact()}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 h-12 sm:h-11 px-5 rounded-lg bg-white text-[#040907] text-[14px] font-medium hover:bg-stone-200 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Send a Brief
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="inline-flex items-center justify-center gap-1.5 h-12 sm:h-11 px-4 rounded-lg border border-white/25 bg-black/25 backdrop-blur-sm text-stone-100 text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors cursor-pointer shrink-0"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-300" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </KineticEntry>
@@ -137,6 +135,22 @@ export default function Footer({ onOpenContact, onNavigate }: FooterProps) {
                 className="hover:text-white transition-colors"
               >
                 GitHub
+              </a>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={PROFILE.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors"
+              >
+                Instagram
               </a>
               <a
                 href={PROFILE.studioUrl}

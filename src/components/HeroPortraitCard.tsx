@@ -1,6 +1,6 @@
 import { MouseEvent, useRef, useState } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, Instagram, Linkedin } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 /* Desktop 3D Floating Cutout Portrait (Boxless over the live video) */
@@ -229,7 +229,30 @@ export function HeroPortraitMobileStage({ introReady = true }: { introReady?: bo
             Founder, Developer Bilaspur · Building for the web
           </p>
 
-          <div className="mt-5 inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-emerald-300/90">
+          <div className="mt-3.5 flex items-center justify-center gap-4">
+            <a
+              href={PROFILE.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram — @ashishmehar.in"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-400/25 bg-[#060d0b]/70 text-[12px] font-medium text-stone-100 hover:text-emerald-300 hover:border-emerald-300/60 transition-colors"
+            >
+              <Instagram className="w-3.5 h-3.5 text-emerald-300" />
+              <span>Instagram</span>
+            </a>
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn — Ashish Mehar"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-400/25 bg-[#060d0b]/70 text-[12px] font-medium text-stone-100 hover:text-emerald-300 hover:border-emerald-300/60 transition-colors"
+            >
+              <Linkedin className="w-3.5 h-3.5 text-emerald-300" />
+              <span>LinkedIn</span>
+            </a>
+          </div>
+
+          <div className="mt-4 inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-emerald-300/90">
             <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
             <span>Scroll to explore</span>
           </div>

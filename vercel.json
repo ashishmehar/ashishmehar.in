@@ -3,7 +3,7 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!videos/|assets/|.*\\..*).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -13,9 +13,11 @@
       ]
     },
     {
-      "source": "/videos/(.*)",
+      "source": "/videos/(.*)\\.mp4",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=2592000, immutable" }
+        { "key": "Content-Type", "value": "video/mp4" },
+        { "key": "Accept-Ranges", "value": "bytes" },
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
       ]
     },
     {

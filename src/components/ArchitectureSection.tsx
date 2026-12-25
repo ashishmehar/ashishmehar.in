@@ -25,7 +25,7 @@ export default function ArchitectureSection() {
       className="relative py-20 md:py-28 border-t border-white/12 bg-transparent overflow-x-clip video-text-shadow"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10">
+        <div className="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-8 lg:gap-10">
           <KineticEntry direction="left" distance={54} className="max-w-2xl">
             <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
               04 · ARCHITECT — SYSTEM DESIGN

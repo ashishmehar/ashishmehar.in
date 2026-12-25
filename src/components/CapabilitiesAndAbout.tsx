@@ -1,4 +1,4 @@
-import { ArrowUpRight, Code2, Globe, Mail, Terminal } from 'lucide-react';
+import { ArrowUpRight, Code2, Globe, Instagram, Linkedin, Mail, Terminal } from 'lucide-react';
 import { PROFILE, SOCIAL_HUBS, TIMELINE } from '../data/portfolioData';
 import { FloatItem, KineticEntry } from './MotionPrimitives';
 import MiniatureGuide from './MiniatureGuide';
@@ -6,6 +6,8 @@ import guideConnect from '../assets/images/guide_connect.webp';
 
 function getHubIcon(id: string) {
   if (id === 'github') return Code2;
+  if (id === 'linkedin') return Linkedin;
+  if (id === 'instagram') return Instagram;
   if (id === 'studio') return Terminal;
   if (id === 'email') return Mail;
   return Globe;
@@ -22,7 +24,7 @@ export default function CapabilitiesAndAbout() {
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10 space-y-16">
         {/* Top Row: Open About & Shipping Ledger directly on the video */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 flex flex-col-reverse lg:flex-col gap-6">
             <KineticEntry direction="left" distance={60} className="space-y-5">
               <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
                 06 · CONNECT — ABOUT &amp; PROFILES
@@ -136,7 +138,7 @@ export default function CapabilitiesAndAbout() {
             </div>
           </KineticEntry>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8">
             {SOCIAL_HUBS.map((hub, idx) => {
               const Icon = getHubIcon(hub.id);
               return (

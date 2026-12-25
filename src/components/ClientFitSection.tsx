@@ -116,7 +116,7 @@ export default function ClientFitSection({ onOpenContact, onOpenCaseStudy }: Cli
 
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
         {/* Open section header embedded on the video with Ashish Mastery Skills guide cutout */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 mb-12">
+        <div className="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 mb-12">
           <KineticEntry direction="left" distance={56} className="max-w-2xl">
             <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
               02 · MASTERY — WHAT I KNOW
@@ -148,36 +148,38 @@ export default function ClientFitSection({ onOpenContact, onOpenCaseStudy }: Cli
               direction={pillar.direction}
               delay={idx * 0.05}
               distance={58}
-              className="h-full border-t border-emerald-400/30 pt-6 flex flex-col justify-between gap-5"
+              className="h-full border-t border-emerald-400/30 pt-6"
             >
-              <div className="space-y-3.5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-[11.5px] font-semibold text-emerald-300 tracking-[0.12em]">
-                    PILLAR {pillar.index}
-                  </span>
-                  <a
-                    href={pillar.proofUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300 hover:text-amber-200 transition-colors"
-                  >
-                    <span>{pillar.proofLabel}</span>
-                    <ArrowUpRight className="w-3 h-3" />
-                  </a>
+              <div className="h-full flex flex-col justify-between gap-5">
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-[11.5px] font-semibold text-emerald-300 tracking-[0.12em]">
+                      PILLAR {pillar.index}
+                    </span>
+                    <a
+                      href={pillar.proofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300 hover:text-amber-200 transition-colors"
+                    >
+                      <span>{pillar.proofLabel}</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </a>
+                  </div>
+
+                  <h3 className="font-display font-semibold text-[1.4rem] sm:text-[1.6rem] leading-[1.18] tracking-[-0.02em] text-white">
+                    {pillar.title}
+                  </h3>
+
+                  <p className="text-[14.5px] sm:text-[15px] leading-[1.65] text-stone-200">
+                    {pillar.summary}
+                  </p>
                 </div>
 
-                <h3 className="font-display font-semibold text-[1.4rem] sm:text-[1.6rem] leading-[1.18] tracking-[-0.02em] text-white">
-                  {pillar.title}
-                </h3>
-
-                <p className="text-[14.5px] sm:text-[15px] leading-[1.65] text-stone-200">
-                  {pillar.summary}
+                <p className="font-mono text-[12px] text-emerald-200/90 leading-relaxed pt-1">
+                  {pillar.skills.join(' · ')}
                 </p>
               </div>
-
-              <p className="font-mono text-[12px] text-emerald-200/90 leading-relaxed pt-1">
-                {pillar.skills.join(' · ')}
-              </p>
             </KineticEntry>
           ))}
         </div>

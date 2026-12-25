@@ -1,5 +1,4 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 interface MiniatureGuideProps {
   src: string;
@@ -11,8 +10,8 @@ interface MiniatureGuideProps {
 }
 
 const ASPECT_CLASSES: Record<'landscape' | 'portrait', string> = {
-  landscape: 'w-full max-w-[420px] sm:max-w-[470px] lg:max-w-[480px] xl:max-w-[520px] aspect-[3/2]',
-  portrait: 'w-full max-w-[290px] sm:max-w-[320px] lg:max-w-[335px] aspect-[3/4]',
+  landscape: 'w-full max-w-[390px] sm:max-w-[460px] lg:max-w-[480px] xl:max-w-[520px] aspect-[3/2]',
+  portrait: 'w-full max-w-[270px] sm:max-w-[310px] lg:max-w-[335px] aspect-[3/4]',
 };
 
 export default function MiniatureGuide({
@@ -22,72 +21,59 @@ export default function MiniatureGuide({
   direction = 'right',
   className = '',
 }: MiniatureGuideProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const isLeft = direction === 'left' || direction === 'diag-left';
-  const isUp = direction === 'up';
-  const entryX = isUp ? 0 : isLeft ? -68 : 68;
-  const exitX = isUp ? 0 : isLeft ? -48 : 48;
-  const entryRotate = isUp ? -1.5 : isLeft ? -5 : 5;
-  const exitRotate = isUp ? 1.5 : isLeft ? -3.2 : 3.2;
-
-  // Stably mounted ref drives silky GPU-composited scroll entry, parallax plateau, and depth fade exit
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const x = useTransform(scrollYProgress, [0, 0.24, 0.72, 1], [entryX, 0, 0, exitX]);
-  const y = useTransform(scrollYProgress, [0, 0.24, 0.72, 1], [46, 0, -14, -58]);
-  const scale = useTransform(scrollYProgress, [0, 0.24, 0.5, 0.72, 1], [0.84, 1, 1.03, 1.01, 0.9]);
-  const rotate = useTransform(scrollYProgress, [0, 0.24, 0.72, 1], [entryRotate, 0, 0, exitRotate]);
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.72, 0.94], [0, 1, 1, 0]);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.26, 0.7, 0.94], [0, 0.9, 0.9, 0]);
-  const glowScale = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.7, 1.08, 1.04, 0.8]);
+  const entryX = direction === 'up' ? 0 : isLeft ? -26 : 26;
+  const entryRotate = direction === 'up' ? -2 : isLeft ? -4.5 : 4.5;
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative shrink-0 ${ASPECT_CLASSES[aspect]} select-none ${className}`}
+    <motion.div
+      initial={{ opacity: 0, y: 54, x: entryX, scale: 0.72, rotate: entryRotate }}
+      whileInView={{ opacity: 1, y: 0, x: 0, scale: 1, rotate: 0 }}
+      viewport={{ once: false, amount: 0.16 }}
+      transition={{
+        type: 'spring',
+        stiffness: 230,
+        damping: 17,
+        mass: 0.75,
+        opacity: { duration: 0.28, ease: 'easeOut' },
+      }}
+      className={`relative shrink-0 ${ASPECT_CLASSES[aspect]} select-none gpu-box ${className}`}
     >
-      {/* Breathing ambient emerald halo that fades & blooms in sync with scroll */}
+      {/* Lightweight ambient emerald glow pulsing softly behind the cutout */}
       <motion.div
         aria-hidden="true"
-        style={{ opacity: glowOpacity, scale: glowScale }}
-        className="absolute inset-[8%] rounded-full bg-emerald-500/24 blur-3xl -z-10 pointer-events-none"
+        initial={{ opacity: 0, scale: 0.65 }}
+        whileInView={{ opacity: 0.9, scale: 1.04 }}
+        viewport={{ once: false, amount: 0.16 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute inset-[10%] rounded-full bg-emerald-500/24 blur-2xl sm:blur-3xl -z-10 pointer-events-none"
       />
 
+      {/* Gentle continuous float + crisp hover lift on desktop (no expensive mobile drop-shadow blur) */}
       <motion.div
-        style={{ x, y, scale, rotate, opacity }}
-        className="w-full h-full gpu-box"
+        animate={{
+          y: [0, -8, 0],
+          rotate: isLeft ? [-0.6, 0.6, -0.6] : [0.6, -0.6, 0.6],
+        }}
+        whileHover={{ scale: 1.045, y: -5 }}
+        transition={{
+          y: { duration: 4.8, repeat: Infinity, ease: 'easeInOut' },
+          rotate: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
+        }}
+        className="relative w-full h-full gpu-box"
       >
-        {/* Continuous gentle levitation + interactive hover lift on desktop */}
-        <motion.div
-          animate={{
-            y: [0, -10, 0],
-            rotate: isLeft ? [-0.8, 0.8, -0.8] : [0.8, -0.8, 0.8],
-            scale: [1, 1.022, 1],
-          }}
-          whileHover={{ scale: 1.045, y: -4 }}
-          transition={{
-            y: { duration: 5.2, repeat: Infinity, ease: 'easeInOut' },
-            rotate: { duration: 6.4, repeat: Infinity, ease: 'easeInOut' },
-            scale: { duration: 5.8, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          className="relative w-full h-full gpu-box"
-        >
-          {/* Soft feathered bottom edge so each cutout melts seamlessly into the moving background */}
-          <div className="w-full h-full [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)]">
-            <img
-              src={src}
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-contain drop-shadow-[0_22px_38px_rgba(0,0,0,0.72)]"
-            />
-          </div>
-        </motion.div>
+        {/* Soft feathered bottom edge so each cutout melts smoothly into the moving background */}
+        <div className="w-full h-full [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]">
+          <img
+            src={src}
+            alt={alt}
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-contain md:drop-shadow-[0_18px_30px_rgba(0,0,0,0.65)]"
+          />
+        </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

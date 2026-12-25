@@ -45,79 +45,81 @@ function FlagshipFeatureRow({
         direction={reversed ? 'right' : 'left'}
         delay={0.04}
         distance={60}
-        className={`lg:col-span-5 flex flex-col justify-between gap-6 video-text-shadow ${
+        className={`lg:col-span-5 video-text-shadow ${
           reversed ? 'lg:order-2' : 'lg:order-1'
         }`}
       >
-        <div className="space-y-4">
-          <p className="font-mono text-[12px] text-stone-200">
-            <span className="text-emerald-300 font-semibold">0{index + 1}</span>
-            <span className="mx-2 text-white/30">·</span>
-            {project.kicker}
-          </p>
-
-          <h3 className="font-display font-semibold text-[1.85rem] sm:text-[2.2rem] leading-[1.1] tracking-[-0.025em] text-white">
-            {project.title}
-          </h3>
-
-          <p className="text-[15.5px] leading-[1.65] text-stone-100">{project.summary}</p>
-
-          {project.context && (
-            <p className="text-[13.5px] text-stone-200">
-              <strong className="font-medium text-white">Deployment:</strong> {project.context}
+        <div className="flex flex-col justify-between gap-6 h-full">
+          <div className="space-y-4">
+            <p className="font-mono text-[12px] text-stone-200">
+              <span className="text-emerald-300 font-semibold">0{index + 1}</span>
+              <span className="mx-2 text-white/30">·</span>
+              {project.kicker}
             </p>
-          )}
 
-          <p className="pt-3 border-t border-white/15 text-[14px] leading-[1.6] text-stone-100">
-            <strong className="font-semibold text-white">How it works:</strong>{' '}
-            {project.engineering}
-          </p>
+            <h3 className="font-display font-semibold text-[1.85rem] sm:text-[2.2rem] leading-[1.1] tracking-[-0.025em] text-white">
+              {project.title}
+            </h3>
 
-          {project.scale && (
-            <p className="font-mono text-[12.5px] font-medium text-amber-300 tabular-nums">
-              {project.scale}
+            <p className="text-[15.5px] leading-[1.65] text-stone-100">{project.summary}</p>
+
+            {project.context && (
+              <p className="text-[13.5px] text-stone-200">
+                <strong className="font-medium text-white">Deployment:</strong> {project.context}
+              </p>
+            )}
+
+            <p className="pt-3 border-t border-white/15 text-[14px] leading-[1.6] text-stone-100">
+              <strong className="font-semibold text-white">How it works:</strong>{' '}
+              {project.engineering}
             </p>
-          )}
 
-          <p className="text-[12px] font-mono text-emerald-300 pt-1">
-            {project.stack.join(' · ')}
-          </p>
-        </div>
+            {project.scale && (
+              <p className="font-mono text-[12.5px] font-medium text-amber-300 tabular-nums">
+                {project.scale}
+              </p>
+            )}
 
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-3 pt-1">
-          {project.caseStudySlug && (
-            <button
-              type="button"
-              onClick={() => onOpenCaseStudy(project.caseStudySlug!)}
-              className="cta-gradient w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-11 sm:h-10 px-4 rounded-lg text-white text-[14px] sm:text-[13.5px] font-medium transition-all cursor-pointer"
-            >
-              Technical Breakdown
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          )}
+            <p className="text-[12px] font-mono text-emerald-300 pt-1">
+              {project.stack.join(' · ')}
+            </p>
+          </div>
 
-          <div className="flex items-center gap-6">
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 py-1.5 text-[13.5px] font-medium text-white hover:text-emerald-300 transition-colors"
-            >
-              Visit Live
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-3 pt-1">
+            {project.caseStudySlug && (
+              <button
+                type="button"
+                onClick={() => onOpenCaseStudy(project.caseStudySlug!)}
+                className="cta-gradient w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-11 sm:h-10 px-4 rounded-lg text-white text-[14px] sm:text-[13.5px] font-medium transition-all cursor-pointer"
+              >
+                Technical Breakdown
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
 
-            {project.repoUrl && (
+            <div className="flex items-center gap-6">
               <a
-                href={project.repoUrl}
+                href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 py-1.5 text-[13.5px] font-medium text-stone-200 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1 py-1.5 text-[13.5px] font-medium text-white hover:text-emerald-300 transition-colors"
               >
-                GitHub
+                Visit Live
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
-            )}
+
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 py-1.5 text-[13.5px] font-medium text-stone-200 hover:text-white transition-colors"
+                >
+                  GitHub
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </KineticEntry>
@@ -370,7 +372,7 @@ export default function SystemsShowcase({ onOpenCaseStudy }: SystemsShowcaseProp
       />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 mb-10">
+        <div className="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 mb-10">
           <KineticEntry direction="left" distance={54} className="max-w-2xl">
             <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
               03 · BUILD — SELECTED SYSTEMS

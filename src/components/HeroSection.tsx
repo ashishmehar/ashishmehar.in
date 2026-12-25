@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { MotionValue, motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Copy, Instagram, Linkedin } from 'lucide-react';
 import { PROFILE, PROOF_METRICS } from '../data/portfolioData';
 import HeroEngineSwitcher from './HeroEngineSwitcher';
 import { HeroPortraitDesktop, HeroPortraitMobileStage } from './HeroPortraitCard';
@@ -323,6 +323,26 @@ export default function HeroSection({
                 >
                   GitHub
                   <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-stone-100 hover:text-emerald-300 transition-colors py-1"
+                >
+                  <Linkedin className="w-3.5 h-3.5 text-emerald-300/90" />
+                  <span>LinkedIn</span>
+                </a>
+
+                <a
+                  href={PROFILE.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-stone-100 hover:text-emerald-300 transition-colors py-1"
+                >
+                  <Instagram className="w-3.5 h-3.5 text-emerald-300/90" />
+                  <span>Instagram</span>
                 </a>
 
                 <a
