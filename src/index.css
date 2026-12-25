@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Outfit", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #040907;
+  --color-emerald-core: #10b981;
+  --color-teal-core: #14b8a6;
+  --color-mint-glow: #34d399;
+  --color-amber-spark: #fbbf24;
+}
+
+@layer base {
+  html {
+    background-color: #040907;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #040907;
+    color: #f8fafc;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: rgba(52, 211, 153, 0.28);
+    color: #ffffff;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Ultra-translucent surfaces letting the scroll-synced laptop video shine through */
+.glass-panel {
+  background: rgba(4, 9, 7, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(52, 211, 153, 0.14);
+}
+
+.glass-panel-strong {
+  background: rgba(4, 9, 7, 0.36);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(52, 211, 153, 0.18);
+}
+
+/* Crisp readability for words embedded directly onto the moving video */
+.video-text-shadow {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* Signature emerald -> teal luminous CTA gradient */
+.cta-gradient {
+  background-image: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  box-shadow: 0 12px 30px -12px rgba(16, 185, 129, 0.55);
+}
+
+.cta-gradient:hover {
+  background-image: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+  box-shadow: 0 16px 36px -12px rgba(52, 211, 153, 0.65);
+}
+
+/* Luminous mint -> teal gradient display text (immune to inherited dark text-shadow) */
+.text-emerald-gradient {
+  background: linear-gradient(115deg, #a7f3d0 0%, #34d399 45%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none !important;
+  filter: drop-shadow(0 2px 14px rgba(16, 185, 129, 0.35));
+}
+
+/* Smooth infinite marquee ticker */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Crisp dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #040907;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.6);
+}
+
+@keyframes glass-sheen-sweep {
+  0% {
+    transform: translate3d(-130%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.gpu-box {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}

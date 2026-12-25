@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.vercel/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Raw unoptimized source uploads (optimized WebP/MP4 production files live in src/assets & public/videos)
+public/assets/aistudio/
+/Laptop_lid_opening_in_studio_042f873f_1080p.mp4
+/Laptop_opening_with_glowing_code_f1664ecc_1080p.mp4
+/Create_an_ultra_realistic_cinematic_202606021429.jpg
+/*.png
