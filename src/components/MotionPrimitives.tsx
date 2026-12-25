@@ -155,48 +155,6 @@ const ENTRY_EXIT_VECTORS: Record<
   }),
 };
 
-function ScrollFlowElementDesktop({
-  children,
-  direction = 'up',
-  distance = 52,
-  className = '',
-}: {
-  children: ReactNode;
-  direction: KineticDirection;
-  distance: number;
-  className: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-
-  const v = ENTRY_EXIT_VECTORS[direction](distance);
-
-  const x = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inX, 0, 0, v.outX * 1.3]);
-  const y = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inY, 0, 0, v.outY * 1.6]);
-  const scale = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inScale, 1, 1, 0.88]);
-  const rotate = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inRot, 0, 0, v.outRot * 1.3]);
-  const opacity = useTransform(scrollYProgress, [0, 0.13, 0.56, 0.82, 0.96], [0, 1, 1, 0.22, 0]);
-
-  return (
-    <div ref={ref} className={className}>
-      <motion.div
-        style={{ x, y, scale, rotate, opacity }}
-        className="gpu-box h-full"
-      >
-        {children}
-      </motion.div>
-    </div>
-  );
-}
-
-/**
- * Adaptive scroll-flow wrapper:
- * - Mobile (<768px): native IntersectionObserver whileInView (0ms scroll-tick JS overhead!)
- * - Desktop (>=768px): continuous scroll-scrubbed entry, focus plateau & depth exit
- */
 function ScrollFlowElement({
   children,
   direction = 'up',
@@ -209,28 +167,39 @@ function ScrollFlowElement({
   className: string;
 }) {
   const isMobile = useIsMobileViewport();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
 
-  if (isMobile) {
-    const shiftX = direction === 'left' || direction === 'diag-left' ? -18 : direction === 'right' || direction === 'diag-right' ? 18 : 0;
-    return (
-      <div className={className}>
-        <motion.div
-          initial={{ opacity: 0, x: shiftX, y: 20 }}
-          whileInView={{ opacity: 1, x: 0, y: 0 }}
-          viewport={{ once: false, amount: 0.1 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className="h-full"
-        >
-          {children}
-        </motion.div>
-      </div>
-    );
-  }
+  // Slightly tighter horizontal travel on narrow phones so cards never crowd screen edges
+  const v = ENTRY_EXIT_VECTORS[direction](isMobile ? distance * 0.58 : distance);
+  const rotScale = isMobile ? 0.5 : 1;
+
+  const x = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inX, 0, 0, v.outX * 1.25]);
+  const y = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inY, 0, 0, v.outY * 1.45]);
+  const scale = useTransform(scrollYProgress, [0, 0.14, 0.58, 0.98], [v.inScale, 1, 1, 0.89]);
+  const rotate = useTransform(
+    scrollYProgress,
+    [0, 0.14, 0.58, 0.98],
+    [v.inRot * rotScale, 0, 0, v.outRot * 1.25 * rotScale]
+  );
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.13, 0.58, 0.84, 0.97],
+    [0, 1, 1, 0.22, 0]
+  );
 
   return (
-    <ScrollFlowElementDesktop direction={direction} distance={distance} className={className}>
-      {children}
-    </ScrollFlowElementDesktop>
+    <div ref={ref} className={className}>
+      <motion.div
+        style={{ x, y, scale, rotate, opacity }}
+        className="gpu-box h-full"
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
@@ -369,6 +338,40 @@ function ScrollDriftBandDesktop({
   );
 }
 
+function ScrollDriftBandMobile({
+  text,
+  direction = 'left',
+  className = '',
+}: ScrollDriftBandProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+
+  const x = useTransform(
+    scrollYProgress,
+    [0, 1],
+    direction === 'left' ? ['6%', '-12%'] : ['-12%', '6%']
+  );
+  const opacity = useTransform(scrollYProgress, [0, 0.16, 0.62, 0.94], [0, 0.95, 0.85, 0]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className={`overflow-x-clip pointer-events-none select-none ${className}`}
+    >
+      <motion.p
+        style={{ x, opacity }}
+        className="font-display font-bold text-[2.5rem] sm:text-[4rem] leading-none tracking-[-0.04em] whitespace-nowrap text-emerald-300/28 will-change-transform origin-center gpu-box"
+      >
+        {text}
+      </motion.p>
+    </div>
+  );
+}
+
 export function ScrollDriftBand({
   text,
   direction = 'left',
@@ -377,16 +380,7 @@ export function ScrollDriftBand({
   const isMobile = useIsMobileViewport();
 
   if (isMobile) {
-    return (
-      <div
-        aria-hidden="true"
-        className={`overflow-x-clip pointer-events-none select-none ${className}`}
-      >
-        <p className="font-display font-bold text-[2.4rem] leading-none tracking-[-0.04em] whitespace-nowrap text-emerald-300/22">
-          {text}
-        </p>
-      </div>
-    );
+    return <ScrollDriftBandMobile text={text} direction={direction} className={className} />;
   }
 
   return <ScrollDriftBandDesktop text={text} direction={direction} className={className} />;
