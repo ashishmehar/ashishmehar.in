@@ -2,6 +2,19 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.ashishmehar.in"
+        }
+      ],
+      "destination": "https://ashishmehar.in/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/((?!videos/|assets/|.*\\..*).*)", "destination": "/index.html" }
   ],

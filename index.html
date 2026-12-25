@@ -108,7 +108,7 @@
       #instant-splash .sp-name{margin:0;font-weight:600;font-size:clamp(1.1rem,2.6vw,1.45rem);letter-spacing:.22em;text-transform:uppercase;color:#fff;}
       #instant-splash .sp-role{margin:0;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(10px,1.5vw,11.5px);letter-spacing:.18em;text-transform:uppercase;color:#6ee7b7;}
       #instant-splash .sp-bar{margin-top:2px;width:min(220px,54vw);height:2px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;}
-      #instant-splash .sp-bar>i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#10b981,#5eead4,#fcd34d);animation:splashBar 1.25s cubic-bezier(.22,1,.36,1) forwards;}
+      #instant-splash .sp-bar>i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#10b981,#5eead4,#fcd34d);animation:splashBar .65s cubic-bezier(.22,1,.36,1) forwards;}
       @keyframes splashBar{from{transform:scaleX(.08);}to{transform:scaleX(1);}}
       #instant-splash .sp-hint{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#a8a29e;}
       #instant-splash .sp-laser{position:absolute;top:63.3%;left:0;right:0;height:2px;transform:translateY(-50%) scaleX(.2);background:linear-gradient(90deg,transparent,#6ee7b7,transparent);box-shadow:0 0 26px rgba(52,211,153,.95);z-index:4;pointer-events:none;animation:splashLaser .48s cubic-bezier(.16,1,.3,1) forwards;transition:opacity .28s ease,transform .38s ease;}
@@ -130,7 +130,9 @@
       (function(){
         var p=(location.pathname||'/').replace(/\/+$/,'')||'/';
         var legal=['/privacy-policy','/terms','/disclaimer','/cookie-policy','/refund-policy'];
-        if(legal.indexOf(p)!==-1){document.documentElement.classList.add('skip-splash');window.__splashDone=true;}
+        var seen=false;
+        try{seen=sessionStorage.getItem('am_splash_seen')==='1';}catch(e){}
+        if(legal.indexOf(p)!==-1||seen){document.documentElement.classList.add('skip-splash');window.__splashDone=true;}
       })();
     </script>
 
@@ -180,7 +182,7 @@
             "sameAs": [
               "https://github.com/ashishmehar",
               "https://www.linkedin.com/in/ashish-mehar-b6aa77266",
-              "https://www.instagram.com/ashishmehar.in?gwpx=MXRyMW1iZG44dDQxeg==",
+              "https://www.instagram.com/ashishmehar.in/",
               "https://developerbilaspur.in",
               "https://thephysicaleducation.in",
               "https://localnews.developerbilaspur.in",
@@ -272,7 +274,8 @@
         document.body.style.overflow='hidden';
         var img=document.getElementById('splash-portrait');
         var popped=false,appReady=false,splitting=false,popTime=0;
-        var MIN_HOLD=920;
+        var MIN_HOLD=480;
+        var failsafeTimer=0;
 
         function popImg(){
           if(popped||!img)return;
@@ -285,7 +288,9 @@
         function doSplit(){
           if(splitting)return;
           splitting=true;
+          if(failsafeTimer)clearTimeout(failsafeTimer);
           document.body.style.overflow='';
+          try{sessionStorage.setItem('am_splash_seen','1');}catch(e){}
           window.__splashRevealed=true;
           el.classList.add('is-splitting');
           window.dispatchEvent(new CustomEvent('splash:reveal'));
@@ -298,7 +303,7 @@
 
         function trySplit(){
           if(splitting||!appReady)return;
-          var wait=popped?Math.max(0,MIN_HOLD-(Date.now()-popTime)):200;
+          var wait=popped?Math.max(0,MIN_HOLD-(Date.now()-popTime)):120;
           if(wait>0){setTimeout(doSplit,wait);}else{doSplit();}
         }
 
@@ -306,8 +311,10 @@
           if(img.complete&&img.naturalWidth>0){requestAnimationFrame(popImg);}
           else{img.addEventListener('load',popImg);img.addEventListener('error',popImg);}
         }
-        setTimeout(popImg,380);
-        el.addEventListener('click',function(){if(appReady)doSplit();else window.__splashSkip=true;});
+        setTimeout(popImg,320);
+        // Hard 3-second failsafe so slow 3G/4G or stalled scripts NEVER lock scrolling
+        failsafeTimer=setTimeout(doSplit,3000);
+        el.addEventListener('click',function(){if(appReady)doSplit();else{window.__splashSkip=true;doSplit();}});
 
         window.__markAppReady=function(){
           appReady=true;
