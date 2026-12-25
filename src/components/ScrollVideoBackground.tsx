@@ -9,7 +9,7 @@ const CHAPTERS = [
   { id: 'connect', label: 'Connect', range: [0.88, 1.01] },
 ];
 
-const MOBILE_VIDEO_FPS = 15;
+const MOBILE_VIDEO_FPS = 24;
 
 export default function ScrollVideoBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -66,8 +66,8 @@ export default function ScrollVideoBackground() {
     let lastScrollHeight = document.documentElement.scrollHeight;
     let maxScrollCache = Math.max(1, lastScrollHeight - window.innerHeight);
 
-    const minSeekIntervalMs = isMobile ? 42 : 14;
-    const seekDeadbandSec = isMobile ? 1 / MOBILE_VIDEO_FPS - 0.015 : 0.016;
+    const minSeekIntervalMs = isMobile ? 38 : 14;
+    const seekDeadbandSec = isMobile ? 0.04 : 0.016;
     const dampingFast = isMobile ? 0.28 : 0.24;
     const dampingBase = isMobile ? 0.22 : 0.18;
     const seekWatchdogMs = 260;
@@ -102,7 +102,7 @@ export default function ScrollVideoBackground() {
       const maxTime = Math.max(0, duration - 0.04);
       const raw = Math.min(maxTime, Math.max(0, mappedProgress * duration));
       if (!isMobile) return raw;
-      // Snap mobile seeks onto exact 15fps All-Intra I-frame boundaries for instant hardware decode
+      // Snap mobile seeks onto exact 24fps frame boundaries for smooth HD hardware decode
       const snapped = Math.round(raw * MOBILE_VIDEO_FPS) / MOBILE_VIDEO_FPS;
       return Math.min(maxTime, Math.max(0, snapped));
     };
